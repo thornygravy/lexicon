@@ -1,8 +1,15 @@
-# Lexicon
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="Lexicon" height="180">
+  </picture>
+</p>
+<br>
 
-A self-hosted library for your PDFs. Point it at the folders you already have and get a fast web UI to browse them and search inside every one, including scanned pages.
-
-Think Jellyfin, but for PDFs: your folders stay exactly as they are, and Lexicon builds a searchable library on top.
+<p align="center">
+  A self-hosted library for your PDFs. Point it at the folders you already have and get a fast web UI to browse them and search inside every one, including scanned pages.<br>
+  Think Jellyfin, but for PDFs: your folders stay exactly as they are, and Lexicon builds a searchable library on top.
+</p>
 
 ## Quick start
 

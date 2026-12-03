@@ -5,6 +5,7 @@ Run with:  pytest -q        (needs tesseract on PATH for the OCR assertions)
 
 from __future__ import annotations
 
+import re
 import shutil
 import time
 from pathlib import Path
@@ -248,8 +249,17 @@ def test_ocr_can_be_turned_off(tmp_path, library):
 def test_web_ui_is_served(client):
     page = client.get("/")
     assert page.status_code == 200 and "Lexicon" in page.text
-    for asset in ("/static/app.js", "/static/style.css", "/static/favicon.svg"):
+    for asset in ("/static/app.js", "/static/style.css"):
         assert client.get(asset).status_code == 200, asset
+    # every file the page and stylesheet point at (icons, the logo mask) must actually be served
+    css = client.get("/static/style.css").text
+    referenced = set(re.findall(r'(?:href|src)="(/static/[^"]+)"', page.text)) | set(re.findall(r"url\((/static/[^)]+)\)", css))
+    assert {"/static/favicon.png", "/static/apple-touch-icon.png", "/static/logo-mark.png"} <= referenced
+    for asset in sorted(referenced):
+        r = client.get(asset)
+        assert r.status_code == 200, asset
+        if asset.endswith(".png"):
+            assert r.headers["content-type"] == "image/png" and r.content.startswith(b"\x89PNG"), asset
 
 
 def test_optional_login(tmp_path, library):

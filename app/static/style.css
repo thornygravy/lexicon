@@ -99,6 +99,16 @@ mark {
   flex: none;
 }
 
+/* The logo is one flat white shape, so it's drawn as a mask: it takes the text color in both themes. */
+.brand-mark {
+  flex: none;
+  width: 21px;
+  height: 26px;
+  background: currentColor;
+  -webkit-mask: url(/static/logo-mark.png) center / contain no-repeat;
+  mask: url(/static/logo-mark.png) center / contain no-repeat;
+}
+
 .icon-btn {
   display: grid;
   place-items: center;

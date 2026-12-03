@@ -6,5 +6,6 @@ __pycache__
 *.pyc
 tests
 scripts
+docs
 README.md
 docker-compose.yml
