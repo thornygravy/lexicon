@@ -1,9 +1,10 @@
 FROM python:3.13-slim
 
-# OCR languages to install, as Tesseract codes separated by spaces. English is always enough
-# to start; add more at build time, e.g.  --build-arg TESSERACT_LANGS="eng deu fra spa"
-# Then tell Lexicon which to use at run time with LEXICON_OCR_LANGS=eng+deu+fra+spa
-ARG TESSERACT_LANGS="eng"
+# OCR languages baked into the image, as Tesseract codes separated by spaces. This is what the
+# published image on ghcr.io contains. Each one adds only a few MB. Pick which to use at run time
+# with LEXICON_OCR_LANGS (e.g. eng+deu). To build with a different set:
+#   docker build --build-arg TESSERACT_LANGS="eng jpn" .
+ARG TESSERACT_LANGS="eng deu fra spa ita por nld pol rus"
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

@@ -9,7 +9,7 @@ Think Jellyfin, but for PDFs: your folders stay exactly as they are, and Lexicon
 ```yaml
 services:
   lexicon:
-    build: .
+    image: ghcr.io/thornygravy/lexicon:latest
     container_name: lexicon
     restart: unless-stopped
     ports:
@@ -23,10 +23,20 @@ services:
 ```
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 ```
 
 Open <http://localhost:8484>. Your first scan starts right away. PDFs appear as soon as their text is read, and scanned pages become searchable as OCR finishes them.
+
+The image is built and published automatically by GitHub Actions for `amd64` and `arm64` (Raspberry Pi and other ARM servers). Nothing to compile on your side.
+
+### Updating
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+Your index lives in `/config`, so an update keeps it. Besides `latest`, there are tags for each release (`1.2.3`, `1.2`) and for each commit (`sha-<short hash>`) if you want to pin a version.
 
 ## What you get
 
@@ -61,24 +71,33 @@ Set these as environment variables.
 | `LEXICON_LOG_LEVEL` | `INFO` | `DEBUG` for more detail. |
 | `PORT` | `8080` | Port inside the container. |
 
-### More OCR languages
+### OCR languages
 
-Languages are installed when the image is built. In `docker-compose.yml`:
+The published image includes English, German, French, Spanish, Italian, Portuguese, Dutch, Polish and Russian (`eng deu fra spa ita por nld pol rus`). OCR uses English unless you say otherwise. To read other languages, list them in the compose file and restart:
+
+```yaml
+    environment:
+      LEXICON_OCR_LANGS: eng+deu
+```
+
+Each extra language makes OCR a little slower, so list only the ones your PDFs need. Lexicon logs a warning at startup for any requested language that isn't installed. For a language that isn't in the list, see [Build it yourself](#build-it-yourself).
+
+## Security
+
+There is no user system yet. If Lexicon is reachable from outside your home network, put it behind a reverse proxy with authentication (Authelia, Authentik, Caddy basic auth, and so on), or set `LEXICON_USER` and `LEXICON_PASSWORD` and serve it over HTTPS. Basic auth sends the password with every request, so don't use it over plain HTTP outside your LAN.
+
+## Build it yourself
+
+Clone or download this repository, then in `docker-compose.yml` replace the `image:` line with:
 
 ```yaml
     build:
       context: .
       args:
-        TESSERACT_LANGS: "eng deu fra spa"
-    environment:
-      LEXICON_OCR_LANGS: eng+deu+fra+spa
+        TESSERACT_LANGS: "eng jpn"     # any Tesseract language codes, separated by spaces
 ```
 
-Lexicon logs a warning at startup for any requested language that isn't installed.
-
-## Security
-
-There is no user system yet. If Lexicon is reachable from outside your home network, put it behind a reverse proxy with authentication (Authelia, Authentik, Caddy basic auth, and so on), or set `LEXICON_USER` and `LEXICON_PASSWORD` and serve it over HTTPS. Basic auth sends the password with every request, so don't use it over plain HTTP outside your LAN.
+Start it with `docker compose up -d --build`, and set `LEXICON_OCR_LANGS` to match (for example `eng+jpn`). Leave out `args` to get the same languages as the published image. After pulling new code, run the same command again to rebuild.
 
 ## Develop
 
