@@ -1,0 +1,23 @@
+services:
+  lexicon:
+    build:
+      context: .
+      args:
+        # Extra OCR languages to bake into the image (Tesseract codes, space separated).
+        TESSERACT_LANGS: "eng"
+    # image: ghcr.io/your-name/lexicon:latest   # use this instead of `build` once you publish an image
+    container_name: lexicon
+    restart: unless-stopped
+    ports:
+      - "8484:8080"            # change the left side if 8484 is taken
+    environment:
+      PUID: 1000               # run as this user and group (run `id` on the host to find yours)
+      PGID: 1000
+      LEXICON_OCR_LANGS: eng     # must be installed in the image; join several with +, e.g. eng+deu
+      LEXICON_SCAN_INTERVAL: 300 # seconds between checks for new files; 0 = only at startup and on Rescan
+      LEXICON_OCR_WORKERS: 2     # pages read in parallel; each uses about one CPU core
+      # LEXICON_USER: me         # set both to require a login. Skip them if a reverse proxy handles auth.
+      # LEXICON_PASSWORD: change-me
+    volumes:
+      - /appdata/lexicon/config:/config   # search index and thumbnails. Safe to delete; Lexicon rebuilds it.
+      - /appdata/lexicon/pdfs:/pdfs:ro    # your PDFs. Read-only: Lexicon never changes them.
