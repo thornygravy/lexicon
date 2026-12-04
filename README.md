@@ -18,15 +18,15 @@ services:
   lexicon:
     image: ghcr.io/thornygravy/lexicon:latest
     container_name: lexicon
-    restart: unless-stopped
     ports:
-      - "8484:8080"
+      - 8484:8080
     environment:
-      PUID: 1000
-      PGID: 1000
+      PUID=1000
+      PGID=1000
     volumes:
       - /appdata/lexicon/config:/config
-      - /appdata/lexicon/pdfs:/pdfs:ro
+      - /path/to/pdfs:/pdfs:ro
+    restart: unless-stopped
 ```
 
 ```sh
