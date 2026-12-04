@@ -48,7 +48,7 @@ Your index lives in `/config`, so an update keeps it. Besides `latest`, there ar
 ## What you get
 
 - **Your folders, as they are.** Subfolders become folders in the UI. Natural sorting puts "Chapter 2" before "Chapter 10".
-- **Search inside every PDF.** Results show the page, a highlighted excerpt, and every other page in that document that matches. Search also matches file names, ignores accents, and understands word endings (`noodle` finds `noodles`). Put words in "quotes" to match a phrase.
+- **Search inside every PDF.** Results are a compact list of PDFs; press See on one to read a highlighted excerpt and jump to every page in that document that matches. Search also matches file names, ignores accents, and understands word endings (`noodle` finds `noodles`). Put words in "quotes" to match a phrase.
 - **OCR for scans.** Pages without a text layer are read with Tesseract. Each page is saved as it finishes, so you can search a 400-page scan before it's done.
 - **Thumbnails, recently added, sort by name, date, size or page count.**
 - **Works on a phone.** The folder list becomes a drawer.

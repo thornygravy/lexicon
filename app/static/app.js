@@ -54,6 +54,7 @@
     folder: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.2c0-.9.7-1.7 1.7-1.7h4l2 2.2h7.6c.9 0 1.7.8 1.7 1.7v7.9c0 .9-.8 1.7-1.7 1.7H5.2c-1 0-1.7-.8-1.7-1.7V7.2Z"/></svg>',
     page: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.75h8.2L19 7.55V20a1.25 1.25 0 0 1-1.25 1.25H6A1.25 1.25 0 0 1 4.75 20V4A1.25 1.25 0 0 1 6 2.75Z"/><path d="M14 2.9v4.7h4.8"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
   };
 
   // ---------------------------------------------------------------- state and routes
@@ -64,6 +65,8 @@
     token: 0,            // lets a slow response be dropped when the person has already moved on
     sort: store.get('lexicon.sort', 'name'),
     order: store.get('lexicon.order', 'asc'),
+    // Search results start collapsed. There's no switch for this in the UI yet; a future one only needs to set this key to 'yes'.
+    expandResults: store.get('lexicon.expandResults', 'no') === 'yes',
     tree: null,
     expanded: new Set(),
     status: null,
@@ -308,14 +311,22 @@
 
   function resultItem(doc, q) {
     const href = hashes.doc(doc.id, doc.page || 1, q);
-    const excerpts = el('div', { class: 'excerpts' });
-    if (doc.snippet) excerpts.append(excerpt(doc.page, doc.snippet, href));
-    else excerpts.append(el('div', { class: 'result-meta' }, 'The file name matches.'));
+    const hasText = !!doc.snippet; // a file whose name matches but whose pages don't has nothing to preview
+    const pagesHit = doc.matches || 1;
 
-    const body = el('div', null,
-      el('a', { class: 'result-title', href }, doc.title),
-      el('div', { class: 'result-path' }, doc.folder || 'Library'),
-      excerpts);
+    const meta = el('div', { class: 'result-meta' },
+      el('span', null, doc.folder || 'Library'),
+      el('span', { class: 'hits' }, hasText ? (pagesHit === 1 ? '1 page matches' : `${pagesHit.toLocaleString()} pages match`) : 'File name matches'));
+
+    const main = el('div', { class: 'result-main' }, el('a', { class: 'result-title', href }, doc.title), meta);
+    const row = el('article', { class: 'result' },
+      el('a', { class: 'cover', href, tabindex: '-1', 'aria-hidden': 'true' }, thumb(doc)),
+      main);
+    if (!hasText) return row;
+
+    // The matching text: the best page first, and the rest of the matching pages on request.
+    const excerpts = el('div', { class: 'excerpts' }, excerpt(doc.page, doc.snippet, href));
+    const detail = el('div', { class: 'result-detail', id: `result-${doc.id}`, hidden: !state.expandResults }, excerpts);
 
     if (doc.matches > 1) {
       const more = el('button', { class: 'more', type: 'button', 'aria-expanded': 'false' }, `Show ${plural(doc.matches - 1, 'more page')}`);
@@ -332,12 +343,22 @@
         expanded = !expanded;
         more.setAttribute('aria-expanded', String(expanded));
       });
-      body.append(more);
+      detail.append(more);
     }
 
-    return el('article', { class: 'result' },
-      el('a', { class: 'cover', href, tabindex: '-1', 'aria-hidden': 'true' }, thumb(doc)),
-      body);
+    const label = el('span', null, state.expandResults ? 'Hide' : 'See');
+    const see = el('button', {
+      class: 'btn btn-small see', type: 'button', 'aria-expanded': String(state.expandResults), 'aria-controls': detail.id,
+    }, label, el('span', { html: ICONS.chevronDown }));
+    see.addEventListener('click', () => {
+      const open = detail.hidden;
+      detail.hidden = !open;
+      label.textContent = open ? 'Hide' : 'See';
+      see.setAttribute('aria-expanded', String(open));
+    });
+
+    row.append(el('div', { class: 'result-action' }, see), detail);
+    return row;
   }
 
   const searchBox = $('#q');

@@ -14,7 +14,8 @@ Writes:
     docs/icon-512.png             app icon for dashboards and container templates
     docs/social-preview.png       1280x640 card; upload it in the repo's Settings > Social preview
     app/static/logo-mark.png      the mark, used as a CSS mask so it follows the page's text color
-    app/static/favicon.png        browser tab icon
+    app/static/favicon-dark.png   browser tab icon for dark tabs (white mark, transparent background)
+    app/static/favicon-light.png  browser tab icon for light tabs (navy mark, transparent background)
     app/static/apple-touch-icon.png   home screen icon on iPhone and iPad
 """
 from pathlib import Path
@@ -52,6 +53,14 @@ def save(im: Image.Image, path: str) -> None:
     print(f"{path:34} {im.width}x{im.height}  {out.stat().st_size / 1024:.0f} KB")
 
 
+def bare_icon(size: int, rgb, fill: float = 0.94) -> Image.Image:
+    """The mark alone on a transparent square. Fills most of the height so it stays readable at 16px."""
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    mark = fit(tint(MARK, rgb), height=round(size * fill))
+    canvas.alpha_composite(mark, ((size - mark.width) // 2, (size - mark.height) // 2))
+    return canvas
+
+
 def tile(size: int, fill: float, rounded: bool) -> Image.Image:
     """Dark square with the white mark centered. `fill` is the mark's height as a share of the tile."""
     s = 4                                   # draw large, then shrink, for smooth corners
@@ -72,7 +81,8 @@ save(fit(tint(TITLE, INK_LIGHT), width=1000), "docs/logo-light.png")
 
 # Icons
 save(tile(512, 0.60, rounded=True), "docs/icon-512.png")
-save(tile(64, 0.72, rounded=True), "app/static/favicon.png")
+save(bare_icon(64, WHITE), "app/static/favicon-dark.png")
+save(bare_icon(64, INK_LIGHT), "app/static/favicon-light.png")
 save(tile(180, 0.60, rounded=False).convert("RGB"), "app/static/apple-touch-icon.png")  # iOS rounds the corners itself
 
 # The mark alone, for the web UI

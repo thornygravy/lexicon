@@ -254,7 +254,7 @@ def test_web_ui_is_served(client):
     # every file the page and stylesheet point at (icons, the logo mask) must actually be served
     css = client.get("/static/style.css").text
     referenced = set(re.findall(r'(?:href|src)="(/static/[^"]+)"', page.text)) | set(re.findall(r"url\((/static/[^)]+)\)", css))
-    assert {"/static/favicon.png", "/static/apple-touch-icon.png", "/static/logo-mark.png"} <= referenced
+    assert {"/static/favicon-light.png", "/static/favicon-dark.png", "/static/apple-touch-icon.png", "/static/logo-mark.png"} <= referenced
     for asset in sorted(referenced):
         r = client.get(asset)
         assert r.status_code == 200, asset

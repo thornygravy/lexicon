@@ -339,24 +339,50 @@ h2 { margin: 40px 0 16px; font-size: 15px; font-weight: 600; }
 
 /* ---------- search results ---------- */
 
+/* One row per PDF: thumbnail, name and folder, a See button. The matching text opens underneath on request. */
 .results { display: flex; flex-direction: column; }
-.result { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 20px; padding: 22px 0; border-top: 1px solid var(--line-soft); }
-.result:first-child { border-top: 0; padding-top: 4px; }
-.result .cover { padding: 6px; }
+.result {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  grid-template-areas: "cover main action" ". detail detail";
+  align-items: center;
+  column-gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.result:first-child { border-top: 0; padding-top: 2px; }
+.result .cover { grid-area: cover; padding: 3px; border-radius: 6px; }
+.result-main { grid-area: main; min-width: 0; }
+.result-action { grid-area: action; }
+.result-detail { grid-area: detail; padding: 4px 0 8px; }
 
-.result-title { display: inline-block; font-family: var(--serif); font-size: 20px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.result-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
 .result-title:hover { text-decoration: underline; text-underline-offset: 3px; }
-.result-path { margin-top: 2px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.result-meta { font-size: 13px; color: var(--faint); }
+.result-meta { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.result-meta span { overflow-wrap: anywhere; }
+.result-meta .hits { color: var(--faint); }
 
-.excerpts { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.see svg { transition: transform .12s ease; }
+.see[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.excerpts { display: flex; flex-direction: column; gap: 10px; }
 .excerpt { display: grid; grid-template-columns: 3.4rem minmax(0, 68ch); align-items: baseline; }
 .excerpt .pg { padding-right: 14px; text-align: right; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .excerpt .tx { padding-left: 16px; border-left: 2px solid var(--line); font-family: var(--serif); font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
 .excerpt:hover .tx { border-left-color: var(--focus); }
 .excerpt:hover .pg { color: var(--text); }
 
-.more { margin: 10px 0 0 3.4rem; padding: 2px 0 2px 16px; background: none; border: 0; color: var(--focus); font-size: 13px; }
+.more { margin: 8px 0 0 3.4rem; padding: 2px 0 2px 16px; background: none; border: 0; color: var(--focus); font-size: 13px; }
 .more:hover { text-decoration: underline; text-underline-offset: 3px; }
 .load-more { display: flex; justify-content: center; padding: 24px 0 0; }
 
@@ -380,25 +406,34 @@ h2 { margin: 40px 0 16px; font-size: 15px; font-weight: 600; }
   animation: viewer-in .16s ease-out;
 }
 @keyframes viewer-in { from { opacity: 0; transform: translateY(10px); } }
-.viewer-bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.viewer-bar { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.viewer-bar .btn { flex: none; }
+.viewer-bar .ico { display: none; } /* icons replace the words on small screens */
 .viewer-title { flex: 1; min-width: 0; }
 .viewer-title strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); font-size: 17px; font-weight: 600; }
 .viewer-title span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
-.viewer-body { flex: 1; min-height: 0; display: flex; background: #4a4e53; }
-.viewer-body iframe { flex: 1; width: 100%; border: 0; }
+/* overflow: auto is a safety net. Some phone browsers draw a PDF at its own size instead of fitting the frame,
+   and without a scrollable parent the part past the screen edge can't be reached. */
+.viewer-body { flex: 1; min-height: 0; min-width: 0; display: flex; background: #4a4e53; overflow: auto; -webkit-overflow-scrolling: touch; }
+.viewer-body iframe { flex: 1 1 auto; align-self: stretch; width: 100%; min-width: 0; height: 100%; border: 0; }
 .viewer-msg { margin: auto; max-width: 44ch; padding: 24px; text-align: center; color: #e4e9f5; }
 
 /* ---------- small screens ---------- */
 
-@media (hover: none) { .search kbd { display: none; } }
+@media (hover: none) {
+  .search kbd { display: none; }
+  .search input { padding-right: 14px; } /* no "/" hint on touch screens, so no room to reserve for it */
+}
 
 @media (max-width: 860px) {
   .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main"; }
   .topbar .menu-btn { display: grid; }
-  .topbar { padding: 8px 12px; gap: 8px; }
-  .brand { width: auto; }
-  .brand span { display: none; }
-  .search { max-width: none; }
+  /* Menu, logo and name stay in view. The search box takes the rest of the row, and on a very narrow
+     screen (it needs about 150px) it drops to a row of its own instead of getting squeezed. */
+  .topbar { flex-wrap: wrap; padding: 8px 12px; gap: 8px 10px; }
+  .brand { width: auto; gap: 8px; font-size: 21px; }
+  .search { flex: 1 1 150px; min-width: 150px; max-width: none; }
+  .search input { font-size: 16px; } /* under 16px, iPhones zoom the page in when the box is tapped */
 
   .sidebar {
     position: fixed;
@@ -413,10 +448,17 @@ h2 { margin: 40px 0 16px; font-size: 15px; font-weight: 600; }
   body.nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(5, 8, 16, .6); }
 
   .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 26px 16px; }
-  .result { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; }
+  .result { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; }
   .excerpt { grid-template-columns: 2.6rem minmax(0, 1fr); }
   .more { margin-left: 2.6rem; }
-  .viewer-bar .btn:not(#viewerClose) { padding: 7px 10px; font-size: 13px; }
+}
+
+@media (max-width: 640px) {
+  .viewer-bar { gap: 6px; padding: 6px 8px; }
+  .viewer-bar .btn { width: 40px; height: 40px; padding: 0; }
+  .viewer-bar .lbl { display: none; }
+  .viewer-bar .ico { display: block; }
+  .viewer-title strong { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
