@@ -21,8 +21,8 @@ services:
     ports:
       - 8484:8080
     environment:
-      PUID=1000
-      PGID=1000
+      - PUID=1000
+      - PGID=1000
     volumes:
       - /appdata/lexicon/config:/config
       - /path/to/pdfs:/pdfs:ro

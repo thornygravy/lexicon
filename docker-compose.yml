@@ -5,13 +5,13 @@ services:
     ports:
       - 8484:8080              # change the left side if 8484 is taken
     environment:
-      PUID=1000               # run as this user and group (run `id` on the host to find yours)
-      PGID=1000
-      LEXICON_OCR_LANGS=eng     # join several with +, e.g. eng+deu. Included: eng deu fra spa ita por nld pol rus
-      LEXICON_SCAN_INTERVAL=300 # seconds between checks for new files; 0 = only at startup and on Rescan
-      LEXICON_OCR_WORKERS=2     # PDFs read in parallel; each uses about one CPU core
-      # LEXICON_USER: me         # set both to require a login. Skip them if a reverse proxy handles auth.
-      # LEXICON_PASSWORD: change-me
+      - PUID=1000               # run as this user and group (run `id` on the host to find yours)
+      - PGID=1000
+      - LEXICON_OCR_LANGS=eng     # join several with +, e.g. eng+deu. Included: eng deu fra spa ita por nld pol rus
+      - LEXICON_SCAN_INTERVAL=300 # seconds between checks for new files; 0 = only at startup and on Rescan
+      - LEXICON_OCR_WORKERS=2     # PDFs read in parallel; each uses about one CPU core
+      # - LEXICON_USER=me         # set both to require a login. Skip them if a reverse proxy handles auth.
+      # - LEXICON_PASSWORD=change-me
     volumes:
       - /appdata/lexicon/config:/config   # search index and thumbnails. Safe to delete; Lexicon rebuilds it.
       - /path/to/pdfs:/pdfs:ro    # your PDFs. Read-only: Lexicon never changes them.
