@@ -431,7 +431,7 @@ h2 { margin: 40px 0 16px; font-size: 15px; font-weight: 600; }
   /* Menu, logo and name stay in view. The search box takes the rest of the row, and on a very narrow
      screen (it needs about 150px) it drops to a row of its own instead of getting squeezed. */
   .topbar { flex-wrap: wrap; padding: 8px 12px; gap: 8px 10px; }
-  .brand { width: auto; gap: 8px; font-size: 21px; }
+  .brand { width: auto; gap: 8px; margin-right: 14px; font-size: 21px; } /* breathing room before the search box */
   .search { flex: 1 1 150px; min-width: 150px; max-width: none; }
   .search input { font-size: 16px; } /* under 16px, iPhones zoom the page in when the box is tapped */
 
